@@ -1,0 +1,9 @@
+{
+  "name": "keno-odds-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser version of the keno odds calculator (no build step).",
+  "scripts": { "test": "node --test tests/keno.test.mjs" },
+  "license": "MIT"
+}

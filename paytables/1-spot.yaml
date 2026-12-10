@@ -1,0 +1,5 @@
+# Illustrative paytable, not taken from any operator.
+name: 1-spot, pays 3 for 1
+spots: 1
+pays:
+  1: 3

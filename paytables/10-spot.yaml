@@ -1,0 +1,12 @@
+# Illustrative paytable, not taken from any operator.
+# A 10-spot that also pays for catching nothing.
+name: 10-spot sample
+spots: 10
+pays:
+  0: 2
+  5: 2
+  6: 15
+  7: 40
+  8: 400
+  9: 4000
+  10: 100000

@@ -1,0 +1,8 @@
+# Illustrative paytable, not taken from any operator.
+name: 6-spot sample
+spots: 6
+pays:
+  3: 1
+  4: 6
+  5: 60
+  6: 1500

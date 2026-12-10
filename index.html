@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keno Odds Calculator: exact hit odds and paytable return</title>
+<meta name="description" content="Keno odds calculator: exact probability of every catch for 1 to 20 spots and the expected return of any paytable you type in. Runs in your browser.">
+<link rel="canonical" href="https://labelgeneraltypify.github.io/keno-odds-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Keno Odds Calculator">
+<meta property="og:description" content="Exact keno hit odds and paytable return for any spot count, computed in the browser.">
+<meta property="og:url" content="https://labelgeneraltypify.github.io/keno-odds-calculator/">
+<meta property="og:image" content="https://labelgeneraltypify.github.io/keno-odds-calculator/assets/banner.webp">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Keno Odds Calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","url":"https://labelgeneraltypify.github.io/keno-odds-calculator/","description":"Exact keno hit probabilities (hypergeometric) and expected return for a user-supplied paytable.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT"}
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0B1426;--panel:#111d36;--line:#22314f;--text:#e6ecf7;--muted:#9fb0cc;--cyan:#00E5FF;--violet:#8B5CF6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:1.9rem;line-height:1.2;margin:.2em 0 .3em}
+h2{font-size:1.2rem;margin:1.8em 0 .5em}
+p{margin:.5em 0}
+.lead{color:var(--muted);max-width:62ch}
+.age{display:inline-block;border:1px solid var(--violet);color:#cbb8ff;border-radius:4px;padding:0 6px;font-size:.8rem;font-weight:600}
+form{display:flex;flex-wrap:wrap;gap:14px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:4px}
+input{background:#0a1222;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;width:7.5em}
+input:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button{background:var(--cyan);color:#04111f;border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;font-size:.85rem}
+td input{width:6.5em;padding:5px 8px;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--violet);border-radius:6px;padding:10px 12px}
+.stat b{display:block;font-size:1.25rem;color:var(--cyan)}
+.stat span{font-size:.82rem;color:var(--muted)}
+.err{color:#ff8a8a;min-height:1.4em}
+small,.note{color:var(--muted);font-size:.85rem}
+a{color:var(--cyan)}
+code{background:#0a1222;padding:1px 5px;border-radius:4px}
+</style>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<p><span class="age">18+</span> <small>Gambling involves risk. Keno has a house edge, and no choice of numbers changes it.</small></p>
+<h1>Keno Odds Calculator</h1>
+<p class="lead">Pick a spot count to see the exact chance of every catch when 20 numbers are drawn from 80. Type the payouts from your paytable to get its expected return and house edge.</p>
+
+<form id="setup" novalidate>
+  <label>Spots marked <input id="spots" type="number" min="1" max="20" value="4" inputmode="numeric"></label>
+  <label>Numbers on board <input id="pool" type="number" min="1" max="200" value="80" inputmode="numeric"></label>
+  <label>Numbers drawn <input id="drawn" type="number" min="1" max="200" value="20" inputmode="numeric"></label>
+  <button type="submit">Calculate</button>
+</form>
+<p class="err" id="err" role="alert"></p>
+
+<h2 id="odds-title">Hit odds</h2>
+<p class="note">Enter what each catch pays back for a 1-unit bet, stake included. Leave a row at 0 if it pays nothing.</p>
+<div class="scroll"><table aria-labelledby="odds-title">
+  <thead><tr><th scope="col">Catch</th><th scope="col">Probability</th><th scope="col">1 in</th><th scope="col">Exact fraction</th><th scope="col">Pays</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table></div>
+
+<div class="stats" aria-live="polite">
+  <div class="stat"><b id="ret">-</b><span>expected return</span></div>
+  <div class="stat"><b id="edge">-</b><span>house edge</span></div>
+  <div class="stat"><b id="hit">-</b><span>chance the ticket pays</span></div>
+  <div class="stat"><b id="sd">-</b><span>std dev per 1 staked</span></div>
+</div>
+
+<h2>How it works</h2>
+<p>The chance of catching <i>h</i> of <i>s</i> spots is C(s, h) &times; C(80 &minus; s, 20 &minus; h) / C(80, 20), the <a href="https://en.wikipedia.org/wiki/Hypergeometric_distribution">hypergeometric distribution</a>. Counts are exact integers. Expected return is the sum of probability &times; payout over all catches. The same math ships as a Python package and CLI in <a href="https://github.com/LabelGeneralTypify/keno-odds-calculator">this repository</a>.</p>
+<p class="note">Results describe the long run. A single session can land far from them in either direction.</p>
+</main>
+</body>
+</html>
